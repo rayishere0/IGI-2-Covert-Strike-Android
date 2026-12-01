@@ -62,6 +62,48 @@ public sealed class Igi2Computer
         return found;
     }
 
+    /// <summary>
+    /// Numbers an objective set's highlights on the map (<c>ComputerHilight_SetSprite</c>): each row's highlights — those
+    /// whose <c>Objective</c> is the row's <c>LinkToPosition</c> — take the row's number as their sprite, <c>h_1</c> to
+    /// <c>h_8</c>, the number the objectives screen lists the row under. A highlight with no sprite of its own is shown by
+    /// this, which is also what turns on one carrying no <c>Hilight</c> expression; one whose sprite is already a number is
+    /// re-numbered to its row; one carrying another sprite keeps it. Without this no highlight ever carries a number sprite
+    /// — <c>ComputerHilight_SetSprite</c> has no other caller — and the map shows no objective numbers.
+    /// </summary>
+    /// <param name="definition">The objective set in force.</param>
+    public void ShowObjectiveNumbers(Igi2DefineComputerObjectiveTask definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        for (int i = 0; i < definition.Objectives.Count; i++)
+        {
+            OpenIGI.Game.Flow.ComputerObjective row = definition.Objectives[i];
+            if (row.TextResource.Length == 0 || row.LinkToPosition == -1)
+            {
+                continue;
+            }
+
+            string sprite = "h_" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (Igi2ComputerHilightTask hilight in _hilights)
+            {
+                if (hilight.Objective != row.LinkToPosition)
+                {
+                    continue;
+                }
+
+                if (hilight.Sprite.Length != 0 && !IsNumberSprite(hilight.Sprite))
+                {
+                    continue;
+                }
+
+                hilight.SetSprite(sprite);
+            }
+        }
+    }
+
+    // A highlight sprite that is itself a number, h_0 to h_9.
+    private static bool IsNumberSprite(string sprite) => sprite.Length == 3
+        && sprite[0] == 'h' && sprite[1] == '_' && sprite[2] >= '0' && sprite[2] <= '9';
+
     /// <summary>Gets a value indicating whether the player has the computer open, <c>Computer_ptComputerQTask</c> existing.</summary>
     public bool IsOpen { get; private set; }
 

@@ -173,6 +173,7 @@ public sealed partial class Igi2DefineComputerObjectiveTask : Igi2Task
         }
 
         Computer?.Objectives = this;
+        Computer?.ShowObjectiveNumbers(this);
         foreach (Igi2ComputerObjective objective in Objectives)
         {
             objective.Complete ??= Igi2LevelExpressions.Create(objective.CompleteExpression, Name, level.Natives);
