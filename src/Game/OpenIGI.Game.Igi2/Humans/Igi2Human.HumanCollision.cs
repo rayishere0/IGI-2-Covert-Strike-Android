@@ -22,13 +22,15 @@ public abstract partial class Igi2Human
     /// Every human registered in the world (<c>Human_ptQTaskList</c>) is looked at, the dead and the mover itself excepted. One
     /// within 1.8 metres in height and 0.75 metres across that the move brings nearer than it started blocks it; each one that
     /// does is told (<see cref="OnBlockedByHuman"/>). The speed is taken whether or not anything blocked, so the ground the
-    /// body was set onto shows in it.
+    /// body was set onto shows in it. A human a conditional container took out of the world is not in it either: its body is
+    /// not drawn and no line meets it, but the list this walk reads was built once, when the level was made, and still holds
+    /// it, so it is skipped here as the dead are — otherwise it stands where its container left it as a wall nothing shows.
     /// </remarks>
     public void HumanCollision(Vector3d start, ref Vector3d to, out Vector3f speed)
     {
         foreach (Igi2Human other in Surroundings.Humans)
         {
-            if (other.IsDead || ReferenceEquals(other, this))
+            if (other.IsDead || !other.IsActive || ReferenceEquals(other, this))
             {
                 continue;
             }
