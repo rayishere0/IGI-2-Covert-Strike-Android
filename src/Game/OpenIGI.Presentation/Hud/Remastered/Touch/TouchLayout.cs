@@ -10,10 +10,10 @@ public enum TouchControlId
     /// <summary>The stick the player walks with.</summary>
     Stick,
 
-    /// <summary>The right thumb's fire, which also turns the view as it is dragged.</summary>
+    /// <summary>The right thumb's fire.</summary>
     Fire,
 
-    /// <summary>The left thumb's fire, for shooting while the right one aims.</summary>
+    /// <summary>The left thumb's fire.</summary>
     FireLeft,
 
     /// <summary>The weapon's second use.</summary>
@@ -270,10 +270,10 @@ public sealed class TouchLayout
         _ => null,
     };
 
-    /// <summary>Whether dragging a control also turns the view: the right thumb's fire, and the weapon wheel it points.</summary>
+    /// <summary>Whether dragging a control also turns the view: the weapon wheel it points.</summary>
     /// <param name="id">The control.</param>
     /// <returns>Whether it aims.</returns>
-    public static bool Aims(TouchControlId id) => id is TouchControlId.Fire or TouchControlId.WeaponWheel;
+    public static bool Aims(TouchControlId id) => id is TouchControlId.WeaponWheel;
 
     /// <summary>Whether the player may take a control off the screen: all but the pause button, the only way to the menu.</summary>
     /// <param name="id">The control.</param>

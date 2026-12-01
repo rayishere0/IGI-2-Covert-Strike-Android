@@ -113,7 +113,7 @@ public enum TouchElementId
 /// <summary>A button on the screen in play, and the player's action it holds.</summary>
 public enum TouchButton
 {
-    /// <summary>Fire; dragged, it turns the view, so a thumb aims and shoots at once.</summary>
+    /// <summary>Fire.</summary>
     Fire,
 
     /// <summary>Aim / ironsight: hold to aim — the scope overlay on scoped weapons, the iron-sights (FOV) zoom on the rest.</summary>
@@ -201,7 +201,7 @@ public readonly record struct TouchPointer(UiVec2 At, UiVec2 Delta, bool Began);
 /// <param name="Radius">Its radius, or half the card's height, in window pixels.</param>
 /// <param name="ElementId">The unique element identifier.</param>
 /// <param name="Card">Whether it is a wide card rather than a round button.</param>
-/// <param name="Aims">Whether dragging it also turns the view: the right-hand fire button, so one thumb aims and shoots.</param>
+/// <param name="Aims">Whether dragging it also turns the view.</param>
 public readonly record struct TouchButtonSpot(
     TouchButton Button,
     UiVec2 Centre,
@@ -837,7 +837,7 @@ public sealed class TouchControls
             _layout.Add(new TouchButtonSpot(button, pos, Px(radius) * Scale(id), ElementId: id, Aims: aims));
         }
 
-        AddRound(TouchElementId.FireRight, TouchButton.Fire, 300f, 230f, FireRadius, aims: true);
+        AddRound(TouchElementId.FireRight, TouchButton.Fire, 300f, 230f, FireRadius);
         AddRound(TouchElementId.Scope, TouchButton.Scope, 470f, 400f, ButtonRadius);
         AddRound(TouchElementId.Reload, TouchButton.Reload, 505f, 190f, ButtonRadius);
         AddRound(TouchElementId.Jump, TouchButton.Jump, 300f, 430f, ButtonRadius);

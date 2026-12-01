@@ -28,7 +28,7 @@ public enum TouchControlMode
 /// <summary>A button on the screen in play, and the player's action it holds.</summary>
 public enum TouchButton
 {
-    /// <summary>Fire; dragged, it turns the view, so a thumb aims and shoots at once.</summary>
+    /// <summary>Fire.</summary>
     Fire,
 
     /// <summary>The weapon's second use: the Dragunov's and the MP5's sights.</summary>
@@ -138,7 +138,7 @@ public readonly record struct TouchPointer(UiVec2 At, UiVec2 Delta, bool Began);
 /// <param name="Centre">Its centre, in window pixels.</param>
 /// <param name="Radius">Its radius, or half the card's height, in window pixels.</param>
 /// <param name="Card">Whether it is a wide card rather than a round button.</param>
-/// <param name="Aims">Whether dragging it also turns the view: the right-hand fire button, so one thumb aims and shoots.</param>
+/// <param name="Aims">Whether dragging it also turns the view: the weapon wheel, so a thumb points at the weapon to take.</param>
 /// <param name="Opacity">How much of it shows, nought to one, as the player's layout has it.</param>
 /// <param name="Id">Which of the layout's controls it is: the two fire buttons are one button and two controls.</param>
 /// <param name="Hidden">Whether the player took it off the screen; laid out only for the layout's editor, which shows it ghosted.</param>
@@ -170,7 +170,7 @@ public readonly record struct TouchButtonSpot(
 /// <remarks>
 /// <para>
 /// What a finger does is settled as it comes down, and kept until it lifts: a thumb that lands on the stick's half of the screen
-/// is the stick however far it wanders, one that lands on a button holds that button. Fire also turns the view as it is dragged.
+/// is the stick however far it wanders, one that lands on a button holds that button.
 /// </para>
 /// <para>
 /// Nothing here presses anything. The host reads <see cref="Held"/>, <see cref="Stick"/>, <see cref="Look"/> and
