@@ -1,6 +1,8 @@
+using OpenIGI.Core.Graphics;
 using OpenIGI.Game.Player;
 using OpenIGI.Presentation.Hud.Remastered;
 using OpenIGI.Presentation.Hud.Remastered.Widgets;
+using OpenIGI.Rendering;
 using Xunit;
 
 namespace OpenIGI.Presentation.Tests;
@@ -108,6 +110,68 @@ public sealed class HudCrosshairTests
         }
 
         Assert.True(state.Enemy < 0.05f);
+    }
+
+    [Theory]
+    [InlineData(0, 255, 255, 255)] // White, the default.
+    [InlineData(1, 80, 255, 120)] // Green.
+    [InlineData(7, 80, 140, 255)] // Blue.
+    [InlineData(8, 160, 160, 160)] // Grey.
+    public void Each_preset_colour_is_the_colour_it_names(int index, byte red, byte green, byte blue)
+    {
+        Bgra32 colour = HudCrosshair.ColourAt(index);
+        Assert.Equal(red, colour.R);
+        Assert.Equal(green, colour.G);
+        Assert.Equal(blue, colour.B);
+    }
+
+    [Fact]
+    public void The_new_choices_leave_the_crosshair_as_it_was()
+    {
+        Assert.Equal("0", HudCVars.CrosshairColour.DefaultText);
+        Assert.Equal("255", HudCVars.CrosshairRed.DefaultText);
+        Assert.Equal("255", HudCVars.CrosshairGreen.DefaultText);
+        Assert.Equal("255", HudCVars.CrosshairBlue.DefaultText);
+        Assert.Equal("0", HudCVars.CrosshairDotOnly.DefaultText);
+    }
+
+    [Fact]
+    public void Custom_colour_and_dot_only_come_from_their_variables()
+    {
+        string colour = HudCVars.CrosshairColour.ValueText;
+        string red = HudCVars.CrosshairRed.ValueText;
+        string green = HudCVars.CrosshairGreen.ValueText;
+        string blue = HudCVars.CrosshairBlue.ValueText;
+        string dotOnly = HudCVars.CrosshairDotOnly.ValueText;
+        try
+        {
+            // A colour no preset names, and only a dot: the style must carry both.
+            Assert.True(HudCVars.CrosshairColour.TrySetText("9", out _));
+            Assert.True(HudCVars.CrosshairRed.TrySetText("32", out _));
+            Assert.True(HudCVars.CrosshairGreen.TrySetText("64", out _));
+            Assert.True(HudCVars.CrosshairBlue.TrySetText("128", out _));
+            Assert.True(HudCVars.CrosshairDotOnly.TrySetText("1", out _));
+
+            CrosshairStyle style = CrosshairStyle.Current;
+            Assert.Equal((byte)32, style.Ink.R);
+            Assert.Equal((byte)64, style.Ink.G);
+            Assert.Equal((byte)128, style.Ink.B);
+            Assert.True(style.DotOnly);
+
+            // Back on a preset, the three channels are ignored.
+            Assert.True(HudCVars.CrosshairColour.TrySetText("7", out _));
+            Assert.Equal(HudCrosshair.ColourAt(7).R, CrosshairStyle.Current.Ink.R);
+            Assert.Equal(HudCrosshair.ColourAt(7).G, CrosshairStyle.Current.Ink.G);
+            Assert.Equal(HudCrosshair.ColourAt(7).B, CrosshairStyle.Current.Ink.B);
+        }
+        finally
+        {
+            HudCVars.CrosshairColour.TrySetText(colour, out _);
+            HudCVars.CrosshairRed.TrySetText(red, out _);
+            HudCVars.CrosshairGreen.TrySetText(green, out _);
+            HudCVars.CrosshairBlue.TrySetText(blue, out _);
+            HudCVars.CrosshairDotOnly.TrySetText(dotOnly, out _);
+        }
     }
 
     [Theory]

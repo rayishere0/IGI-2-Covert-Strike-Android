@@ -44,7 +44,16 @@ public static class HudCrosshair
     private static readonly Bgra32 KillInk = Bgra32.FromRgba(232, 48, 40, 255);
     private static readonly Bgra32 Edge = Bgra32.FromRgba(0, 0, 0, 90);
 
-    // The colours a player may pick (r_crosshair_color), in its order.
+    /// <summary>The place of the player's own colour in the crosshair's colours: <c>r_crosshair_color</c> 9.</summary>
+    /// <remarks>
+    /// Not a colour in the list below: it is the colour the <c>r_crosshair_red</c>, <c>r_crosshair_green</c> and
+    /// <c>r_crosshair_blue</c> variables make, resolved by <see cref="CrosshairStyle.Current"/>.
+    /// </remarks>
+    public const int CustomColour = 9;
+
+    // The colours a player may pick (r_crosshair_color), in its order: white first, then the vivid ones
+    // that read against dark ground and bright sky alike, blue and grey among them. Custom (9) is not
+    // here; it is the player's own colour, made from the three r_crosshair_* variables.
     private static readonly Bgra32[] Colours =
     [
         Bgra32.FromRgb(255, 255, 255),
@@ -54,6 +63,8 @@ public static class HudCrosshair
         Bgra32.FromRgb(255, 90, 230),
         Bgra32.FromRgb(255, 70, 60),
         Bgra32.FromRgb(232, 163, 61),
+        Bgra32.FromRgb(80, 140, 255),
+        Bgra32.FromRgb(160, 160, 160),
     ];
 
     // The three ticks' directions: left, right and below (the screen's y runs down).
@@ -113,6 +124,16 @@ public static class HudCrosshair
         float width = MathF.Max(1.1f, 1.25f * u) * style.Thickness;
         float tick = TickLength * u * style.Size;
         float offset = (style.Dynamic ? Math.Clamp(spread, LeastOffset * u, MostOffset * u) : LeastOffset * u * 1.6f) + (style.Gap * u);
+        if (style.DotOnly)
+        {
+            // Only the dot, whatever the weapon: the smallest crosshair, for a clear view of what is
+            // under it. The same dot the ticks carry, grown by the size setting so that setting still
+            // does something, and never smaller than a pixel and a half.
+            float dotHalf = MathF.Max(1.5f, width * 0.7f) * MathF.Max(0.5f, style.Size);
+            Point(painter, c, dotHalf, ink, edge);
+            return;
+        }
+
         switch (shape)
         {
             case CrosshairShape.Shotgun:
@@ -239,5 +260,9 @@ public static class HudCrosshair
     /// <summary>A colour of the crosshair's, by its place (<see cref="HudCVars.CrosshairColour"/>).</summary>
     /// <param name="index">The place.</param>
     /// <returns>The colour.</returns>
+    /// <remarks>
+    /// <see cref="CustomColour"/> has no colour in the list; a caller wanting it resolves the player's own
+    /// colour from the <c>r_crosshair_red</c>, <c>r_crosshair_green</c> and <c>r_crosshair_blue</c> variables.
+    /// </remarks>
     public static Bgra32 ColourAt(int index) => Colours[Math.Clamp(index, 0, Colours.Length - 1)];
 }

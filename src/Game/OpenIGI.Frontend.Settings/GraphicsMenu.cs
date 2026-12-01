@@ -540,7 +540,7 @@ public static class GraphicsMenu
         new GraphicsSetting(
             "r_crosshair_color",
             "Crosshair Colour",
-            "The crosshair's colour.",
+            "The crosshair's colour. Custom is the colour the three sliders below make, any colour at all.",
             new Dictionary<string, string>
             {
                 ["0"] = "White",
@@ -550,12 +550,34 @@ public static class GraphicsMenu
                 ["4"] = "Magenta",
                 ["5"] = "Red",
                 ["6"] = "Orange",
+                ["7"] = "Blue",
+                ["8"] = "Grey",
+                ["9"] = "Custom",
             }),
+        new GraphicsSetting(
+            "r_crosshair_red",
+            "Crosshair Red",
+            "How much red is in the crosshair's own colour, 0 to 255. Only used when Crosshair Colour is Custom.",
+            Step: 1f),
+        new GraphicsSetting(
+            "r_crosshair_green",
+            "Crosshair Green",
+            "How much green is in the crosshair's own colour, 0 to 255. Only used when Crosshair Colour is Custom.",
+            Step: 1f),
+        new GraphicsSetting(
+            "r_crosshair_blue",
+            "Crosshair Blue",
+            "How much blue is in the crosshair's own colour, 0 to 255. Only used when Crosshair Colour is Custom.",
+            Step: 1f),
         new GraphicsSetting("r_crosshair_size", "Crosshair Size", "How long the crosshair's ticks are.", Step: 10f),
         new GraphicsSetting("r_crosshair_thickness", "Crosshair Thickness", "How thick the crosshair's ticks are.", Step: 10f),
         new GraphicsSetting("r_crosshair_gap", "Crosshair Gap", "Extra space between the crosshair's centre and its ticks.", Step: 1f),
         new GraphicsSetting("r_crosshair_opacity", "Crosshair Opacity", "How solid the crosshair is.", Step: 5f),
         new GraphicsSetting("r_crosshair_dot", "Crosshair Dot", "A dot at the crosshair's centre."),
+        new GraphicsSetting(
+            "r_crosshair_dot_only",
+            "Dot Crosshair",
+            "Draws only a dot for the crosshair, with no ticks or ring — the smallest crosshair, for a clear view of what is under it."),
         new GraphicsSetting("r_crosshair_outline", "Crosshair Outline", "A faint dark edge round the crosshair, so it reads on bright ground."),
         new GraphicsSetting(
             "r_crosshair_dynamic",
