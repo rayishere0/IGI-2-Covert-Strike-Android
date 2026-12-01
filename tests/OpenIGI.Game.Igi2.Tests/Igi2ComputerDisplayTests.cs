@@ -1,6 +1,9 @@
 using OpenIGI.Core.Numerics;
+using OpenIGI.Engine.Audio;
 using OpenIGI.Game.Computer;
+using OpenIGI.Game.Igi2.Audio;
 using OpenIGI.Game.Igi2.Computer;
+using OpenIGI.Game.Player;
 using Xunit;
 
 namespace OpenIGI.Game.Igi2.Tests;
@@ -157,5 +160,94 @@ public sealed class Igi2ComputerDisplayTests
         uint timer = (expected.NextRaw() % 75u) + 15u;
         Assert.Equal((int)timer - 1, display.Map.NoiseTimer);
         Assert.Equal(noise - 0.033333335f, display.Map.Noise, 5);
+    }
+
+    /// <summary>
+    /// Moving the map starts one scroll sound, and letting go ends it: mapcomp_04 loops, so a voice the map starts and never
+    /// ends keeps sounding after the drag.
+    /// </summary>
+    [Fact]
+    public void MovingTheMapStartsOneScrollSoundAndLettingGoEndsIt()
+    {
+        (Igi2Computer computer, Igi2ComputerDisplay display) = Open(Igi2ComputerMenu.Map);
+        ScrollAudio audio = new();
+        Igi2Sounds sounds = new(new Igi2SoundDefinitions(), audio);
+        display.PlaySound = name => sounds.New(name, default, () => default);
+
+        Tick(computer, display, new Igi2ComputerInput(0.1f, 0f, MouseLeft: true));
+        Assert.True(display.Map!.IsScrolling);
+
+        // The click's own sounds play too; only the scroll sound's voice is the map's to end.
+        Assert.Equal(1, audio.Started.Count(static name => name == "mapcomp_04"));
+        ScrollVoice voice = Assert.IsType<ScrollVoice>(Assert.Single(audio.Voices));
+        Assert.True(voice.IsPlaying);
+
+        Tick(computer, display, new Igi2ComputerInput(0.1f, 0f, MouseLeft: true));
+        Assert.Equal(1, audio.Started.Count(static name => name == "mapcomp_04"));
+
+        Tick(computer, display, new Igi2ComputerInput(0f, 0f));
+        Assert.False(display.Map!.IsScrolling);
+        Assert.False(voice.IsPlaying);
+        Assert.True(voice.Silenced);
+    }
+
+    /// <summary>Closing the map while it is being dragged ends the scroll sound too.</summary>
+    [Fact]
+    public void ClosingTheMapMidDragEndsTheScrollSound()
+    {
+        (Igi2Computer computer, Igi2ComputerDisplay display) = Open(Igi2ComputerMenu.Map);
+        ScrollAudio audio = new();
+        Igi2Sounds sounds = new(new Igi2SoundDefinitions(), audio);
+        display.PlaySound = name => sounds.New(name, default, () => default);
+
+        Tick(computer, display, new Igi2ComputerInput(0.1f, 0f, MouseLeft: true));
+        ScrollVoice voice = Assert.IsType<ScrollVoice>(Assert.Single(audio.Voices));
+        Assert.True(voice.IsPlaying);
+
+        display.Close();
+        Assert.True(voice.Silenced);
+    }
+
+    private sealed class ScrollVoice : ITitleVoice
+    {
+        public bool IsPlaying { get; private set; } = true;
+
+        public bool Silenced { get; private set; }
+
+        public void MoveTo(Vector3d positionInUnits)
+        {
+        }
+
+        public void Silence()
+        {
+            IsPlaying = false;
+            Silenced = true;
+        }
+    }
+
+    private sealed class ScrollAudio : ITitleAudio
+    {
+        public List<string> Started { get; } = [];
+
+        public List<ITitleVoice> Voices { get; } = [];
+
+        public void UseDefinitions(ISoundDefinitionLookup definitions, IReadOnlyList<string> bankDirectories)
+        {
+        }
+
+        public bool CanBorrow(string definition) => true;
+
+        public ITitleVoice? Play(string definition, Vector3d positionInUnits, bool? looping = null)
+        {
+            Started.Add(definition);
+            if (definition != "mapcomp_04")
+            {
+                return null;
+            }
+
+            ScrollVoice voice = new();
+            Voices.Add(voice);
+            return voice;
+        }
     }
 }

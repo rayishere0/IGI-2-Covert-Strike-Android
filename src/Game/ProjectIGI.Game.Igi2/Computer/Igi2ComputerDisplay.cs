@@ -1,5 +1,6 @@
 using ProjectIGI.Core.Numerics;
 using ProjectIGI.Game.Computer;
+using ProjectIGI.Game.Igi2.Audio;
 
 namespace ProjectIGI.Game.Igi2.Computer;
 
@@ -104,7 +105,12 @@ public sealed partial class Igi2ComputerDisplay
     public Func<string, string>? Strings { get; set; }
 
     /// <summary>Gets or sets where the computer's sounds are played, by their definitions' names.</summary>
-    public Action<string>? PlaySound { get; set; }
+    /// <remarks>
+    /// It answers with the sound made, or <see langword="null"/> where nothing is heard or the name defines nothing, so a
+    /// caller that must end what it started can hold it: the map's scroll sound loops, and the original holds that sound's
+    /// task until the move ends (<c>computermap.c</c>'s <c>ptQTask[4]</c>).
+    /// </remarks>
+    public Func<string, Igi2Sound?>? PlaySound { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the casing is the broken one, mission 17's (<c>ComputerMenu_isBroken</c>).</summary>
     public bool IsBroken { get; set; }
