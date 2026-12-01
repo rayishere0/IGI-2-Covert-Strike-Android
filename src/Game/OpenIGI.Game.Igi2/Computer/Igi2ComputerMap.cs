@@ -1,4 +1,5 @@
 using OpenIGI.Core.Numerics;
+using OpenIGI.Game.Igi2.Audio;
 using OpenIGI.Game.Igi2.Flow;
 
 namespace OpenIGI.Game.Igi2.Computer;
@@ -123,6 +124,10 @@ public sealed class Igi2ComputerMap
     private float _traceX;
     private float _traceY;
 
+    // The scroll sound's voice while the map is moved, ended when the move ends: mapcomp_04 loops, so a voice started and
+    // never ended keeps sounding after the drag.
+    private Igi2Sound? _scrollSound;
+
     // The forward axis (0, cos, sin) of the base frame, sin being -1.
     private static Vector3d Back(Vector3d at) => new(
         at.X + (0.0 * -Distance),
@@ -143,6 +148,7 @@ public sealed class Igi2ComputerMap
         _zoomInClick = 0;
         _zoomOutClick = 0;
         Following = null;
+        _scrollSound = null;
         IsScrolling = false;
     }
 
@@ -151,6 +157,7 @@ public sealed class Igi2ComputerMap
     {
         LastPosition = Position;
         Following = null;
+        StopScrollSound();
         IsScrolling = false;
     }
 
@@ -240,6 +247,13 @@ public sealed class Igi2ComputerMap
 
     // ComputerMap_CheckCameraPosAgainstLimit.
     private static bool InsideLimit(Igi2DefineComputerLimitTask? limit, Vector3d at) => limit?.Limit.Contains<Fpu>(at) ?? true;
+
+    // Ends the scroll sound's voice, if one is held.
+    private void StopScrollSound()
+    {
+        _scrollSound?.Delete();
+        _scrollSound = null;
+    }
 
     // ComputerMap_PlayZoomSound: the noise flares and the zoom whirs, two draws from the run stream.
     private void PlayZoomSound(Igi2ComputerDisplay display, IgiRandom? random)
@@ -404,9 +418,20 @@ public sealed class Igi2ComputerMap
             TraceFromPointer(display, world, centre);
         }
 
-        if (scroll && !IsScrolling)
+        // The scroll sound, as the original keeps it: one voice while the map is moved, made when there is none and
+        // ended the tick the move ends (computermap.c's isPlayScrollSound and its ptQTask[4]). mapcomp_04 loops -- its
+        // definition's loop byte is set, the only looping mapcomp sound -- so a voice started here and never ended keeps
+        // sounding after the drag ends, after the map closes, until the level's sounds are torn down.
+        if (scroll)
         {
-            display.PlaySound?.Invoke("mapcomp_04");
+            if (_scrollSound is null or { IsAlive: false })
+            {
+                _scrollSound = display.PlaySound?.Invoke("mapcomp_04");
+            }
+        }
+        else if (IsScrolling)
+        {
+            StopScrollSound();
         }
 
         IsScrolling = scroll;
