@@ -33,6 +33,9 @@ public sealed class CrosshairScreenshots
             ("yellow static", new CrosshairStyle(HudCrosshair.ColourAt(2).WithAlpha(235), 1.4f, 1.2f, 2f, true, false, false)),
             ("magenta thin", new CrosshairStyle(HudCrosshair.ColourAt(4).WithAlpha(200), 1.2f, 0.6f, 0f, false, true, true)),
             ("orange", new CrosshairStyle(HudCrosshair.ColourAt(6).WithAlpha(235), 1.5f, 1.4f, 1f, true, true, true)),
+            ("dot only blue", new CrosshairStyle(HudCrosshair.ColourAt(7).WithAlpha(235), 1f, 1f, 0f, false, true, true, DotOnly: true)),
+            ("custom purple", new CrosshairStyle(Bgra32.FromRgb(128, 0, 255).WithAlpha(235), 1f, 1f, 0f, false, true, true)),
+            ("grey", new CrosshairStyle(HudCrosshair.ColourAt(8).WithAlpha(235), 1f, 1f, 0f, false, true, true)),
         ];
 
         const int Cell = 200;

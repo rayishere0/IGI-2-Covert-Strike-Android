@@ -143,8 +143,23 @@ public static class HudCVars
 
     /// <summary>The remastered crosshair's colour, by its place in the crosshair's colours.</summary>
     public static readonly NumericCVar<int> CrosshairColour = CVar.Int(
-        "r_crosshair_color", 0, 0, 6, CVarOptions.Archive,
-        "The crosshair's colour: 0 white, 1 green, 2 yellow, 3 cyan, 4 magenta, 5 red, 6 the HUD's orange.");
+        "r_crosshair_color", 0, 0, 9, CVarOptions.Archive,
+        "The crosshair's colour: 0 white, 1 green, 2 yellow, 3 cyan, 4 magenta, 5 red, 6 the HUD's orange, 7 blue, 8 grey, 9 your own colour (r_crosshair_red, r_crosshair_green, r_crosshair_blue).");
+
+    /// <summary>How much red is in the remastered crosshair's own colour, 0 to 255; used only when its colour is Custom.</summary>
+    public static readonly NumericCVar<int> CrosshairRed = CVar.Int(
+        "r_crosshair_red", 255, 0, 255, CVarOptions.Archive,
+        "How much red is in the crosshair's own colour, 0 to 255. Used only when its colour is Custom (r_crosshair_color 9).");
+
+    /// <summary>How much green is in the remastered crosshair's own colour, 0 to 255; used only when its colour is Custom.</summary>
+    public static readonly NumericCVar<int> CrosshairGreen = CVar.Int(
+        "r_crosshair_green", 255, 0, 255, CVarOptions.Archive,
+        "How much green is in the crosshair's own colour, 0 to 255. Used only when its colour is Custom (r_crosshair_color 9).");
+
+    /// <summary>How much blue is in the remastered crosshair's own colour, 0 to 255; used only when its colour is Custom.</summary>
+    public static readonly NumericCVar<int> CrosshairBlue = CVar.Int(
+        "r_crosshair_blue", 255, 0, 255, CVarOptions.Archive,
+        "How much blue is in the crosshair's own colour, 0 to 255. Used only when its colour is Custom (r_crosshair_color 9).");
 
     /// <summary>The remastered crosshair's ticks' length, in hundredths of their own.</summary>
     public static readonly NumericCVar<int> CrosshairSize = CVar.Int(
@@ -165,6 +180,10 @@ public static class HudCVars
     /// <summary>Whether the remastered crosshair has a dot at its centre.</summary>
     public static readonly BoolCVar CrosshairDot = CVar.Bool(
         "r_crosshair_dot", false, CVarOptions.Archive, "A dot at the crosshair's centre.");
+
+    /// <summary>Whether the remastered crosshair is only a dot at its centre, with no ticks, ring or diagonals.</summary>
+    public static readonly BoolCVar CrosshairDotOnly = CVar.Bool(
+        "r_crosshair_dot_only", false, CVarOptions.Archive, "Draw only a dot for the crosshair, with no ticks, ring or diagonals.");
 
     /// <summary>Whether the remastered crosshair's ticks have a faint dark edge, to read on bright ground.</summary>
     public static readonly BoolCVar CrosshairOutline = CVar.Bool(
