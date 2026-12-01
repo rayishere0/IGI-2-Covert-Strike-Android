@@ -161,7 +161,12 @@ public sealed partial class Igi2DefineComputerObjectiveTask : OpenIGI.Game.Flow.
     public string Failed8 { get => Objectives[7].FailedExpression; set => Objectives[7].FailedExpression = value; }
 
     /// <inheritdoc/>
-    protected override void OnValid() => Computer?.Objectives = this;
+    /// <remarks>Becoming the set in force also numbers its highlights on the map (see <see cref="Igi2Computer.ShowObjectiveNumbers"/>).</remarks>
+    protected override void OnValid()
+    {
+        Computer?.Objectives = this;
+        Computer?.ShowObjectiveNumbers(this);
+    }
 
     /// <inheritdoc/>
     /// <remarks>A definition that does not hold is the computer's inactive one.</remarks>

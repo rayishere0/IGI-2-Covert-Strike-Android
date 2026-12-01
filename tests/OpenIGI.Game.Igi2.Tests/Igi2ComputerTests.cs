@@ -67,4 +67,51 @@ public sealed class Igi2ComputerTests
         Assert.NotEmpty(m.Tree.OfType<Igi2ComputerHilightTask>());
         Assert.Single(m.Tree.OfType<Igi2MissionScoreSettingsTask>());
     }
+
+    /// <summary>
+    /// An objective set in force numbers its highlights on the map: each row's highlights take the row's number as their
+    /// sprite and are shown, while a highlight carrying another sprite, one no row points at, and one a row without text
+    /// points at are left alone.
+    /// </summary>
+    [Fact]
+    public void An_objective_set_numbers_its_highlights()
+    {
+        Igi2Computer computer = new();
+        Igi2ComputerHilightTask first = new() { Objective = 3 };
+        Igi2ComputerHilightTask second = new() { Objective = 5, Sprite = "h_5" };
+        Igi2ComputerHilightTask other = new() { Objective = 7, Sprite = "h_guard" };
+        Igi2ComputerHilightTask unlinked = new() { Objective = -1 };
+        Igi2ComputerHilightTask textless = new() { Objective = 9 };
+        first.Attach(computer);
+        second.Attach(computer);
+        other.Attach(computer);
+        unlinked.Attach(computer);
+        textless.Attach(computer);
+
+        Igi2DefineComputerObjectiveTask definition = new()
+        {
+            Computer = computer,
+            Text1 = "one",
+            Link1 = 3,
+            Text2 = "two",
+            Link2 = 5,
+            Text3 = "three",
+            Link3 = 7,
+            Link4 = 9,
+            Text5 = "five",
+            Link5 = -1,
+        };
+        computer.ShowObjectiveNumbers(definition);
+
+        Assert.Equal("h_1", first.Sprite);
+        Assert.True(first.IsOn);
+        Assert.Equal("h_2", second.Sprite);
+        Assert.True(second.IsOn);
+        Assert.Equal("h_guard", other.Sprite);
+        Assert.False(other.IsOn);
+        Assert.Equal(string.Empty, unlinked.Sprite);
+        Assert.False(unlinked.IsOn);
+        Assert.Equal(string.Empty, textless.Sprite);
+        Assert.False(textless.IsOn);
+    }
 }
