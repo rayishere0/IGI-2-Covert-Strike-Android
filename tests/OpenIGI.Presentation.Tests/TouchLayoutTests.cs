@@ -129,7 +129,7 @@ public sealed class TouchLayoutTests
         Assert.Equal(1200f - Phone.Px(300f), fire.Centre.X, 3);
         Assert.Equal(540f - Phone.Px(230f), fire.Centre.Y, 3);
         Assert.Equal(Phone.Px(110f), fire.Radius, 3);
-        Assert.True(fire.Aims);
+        Assert.False(fire.Aims);
 
         TouchButtonSpot weapon = Spot(controls, TouchControlId.Weapon);
         Assert.True(weapon.Card);

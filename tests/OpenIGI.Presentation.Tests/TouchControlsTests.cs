@@ -116,4 +116,47 @@ public sealed class TouchControlsTests
         controls.Update(touch, TouchControlMode.Play, Phone);
         Assert.Contains(TouchButton.Buy, controls.Held);
     }
+
+    [Fact]
+    public void DraggingTheFireButtonDoesNotTurnTheView()
+    {
+        TouchState touch = new();
+        TouchControls controls = new();
+        controls.Update(touch, TouchControlMode.Play, Phone);
+        TouchButtonSpot fire = controls.Layout.First(static s => s.Id == TouchControlId.Fire);
+
+        touch.BeginFrame();
+        touch.Down(1, fire.Centre.X, fire.Centre.Y);
+        controls.Update(touch, TouchControlMode.Play, Phone);
+        Assert.Contains(TouchButton.Fire, controls.Held);
+
+        // A thumb firing never holds perfectly still: dragging the button must still fire, and nothing else.
+        touch.BeginFrame();
+        touch.Move(1, fire.Centre.X + 60f, fire.Centre.Y - 40f);
+        controls.Update(touch, TouchControlMode.Play, Phone);
+
+        Assert.Contains(TouchButton.Fire, controls.Held);
+        Assert.Equal(0f, controls.Look.X);
+        Assert.Equal(0f, controls.Look.Y);
+    }
+
+    [Fact]
+    public void DraggingBareScreenStillTurnsTheView()
+    {
+        TouchState touch = new();
+        TouchControls controls = new();
+        controls.Update(touch, TouchControlMode.Play, Phone);
+
+        // Clear of every button on the right half: a look drag, not a button.
+        touch.BeginFrame();
+        touch.Down(1, 1050f, 270f);
+        controls.Update(touch, TouchControlMode.Play, Phone);
+        Assert.Empty(controls.Held);
+
+        touch.BeginFrame();
+        touch.Move(1, 1100f, 270f);
+        controls.Update(touch, TouchControlMode.Play, Phone);
+
+        Assert.True(controls.Look.X > 0f);
+    }
 }
